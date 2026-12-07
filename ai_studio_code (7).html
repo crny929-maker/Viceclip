@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Sorteador Futebol - @fael🍕</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0A0510;
+      --bg-card: #0D0714;
+      --deep-violet: #3B146B;
+      --purple: #7B208F;
+      --magenta: #C9349B;
+      --coral-pink: #F36A78;
+      --coral: #F87572;
+      --orange: #FF9B55;
+      --warm-yellow: #FFB458;
+      --gta-gradient: linear-gradient(
+        135deg,
+        #3B146B 0%,
+        #7B208F 18%,
+        #C9349B 38%,
+        #F36A78 58%,
+        #F87572 72%,
+        #FF9B55 86%,
+        #FFB458 100%
+      );
+      --gta-sunset: linear-gradient(90deg, #C9349B, #F36A78, #FF9B55, #FFB458);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(123, 32, 143, 0.22) 0%, transparent 55%),
+        radial-gradient(circle at 50% 88%, rgba(243, 106, 120, 0.14) 0%, transparent 55%);
+      color: #FFFFFF;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      height: 100dvh;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+      gap: 12px;
+      position: relative;
+    }
+
+    /* Topo */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      position: relative;
+      z-index: 40;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Botão dos três palitos */
+    .menu-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(59, 20, 107, 0.45);
+      border: 1.5px solid rgba(243, 106, 120, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4.5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.93);
+    }
+
+    .menu-btn.open {
+      border-color: var(--warm-yellow);
+      background: rgba(123, 32, 143, 0.55);
+    }
+
+    .menu-bar {
+      width: 18px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: var(--gta-sunset);
+      display: block;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .menu-btn.open .menu-bar:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    .menu-btn.open .menu-bar:nth-child(2) {
+      opacity: 0;
+    }
+
+    .menu-btn.open .menu-bar:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* Dropdown dos três palitos */
+    .mode-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      width: 215px;
+      padding: 3px;
+      border-radius: 18px;
+      background: var(--gta-gradient);
+      background-size: 200% 200%;
+      animation: borderFlow 6s ease infinite;
+      box-shadow: 0 14px 36px rgba(10, 5, 16, 0.85), 0 0 26px rgba(201, 52, 155, 0.35);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .mode-menu.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .mode-menu-inner {
+      background: var(--bg-card);
+      border-radius: 15px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mode-option {
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: rgba(59, 20, 107, 0.3);
+      color: rgba(255, 255, 255, 0.88);
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-option:active {
+      transform: scale(0.97);
+    }
+
+    .mode-option.active {
+      background: var(--gta-sunset);
+      color: #0D0714;
+      box-shadow: 0 0 14px rgba(243, 106, 120, 0.4);
+    }
+
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.35;
+    }
+
+    .mode-option.active .mode-dot {
+      opacity: 1;
+    }
+
+    .handle {
+      display: inline-block;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      background: var(--gta-sunset);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 12px rgba(201, 52, 155, 0.35));
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .handle:active {
+      transform: scale(0.95);
+      opacity: 0.85;
+    }
+
+    .handle span {
+      -webkit-text-fill-color: initial;
+    }
+
+    .sound-btn {
+      background: rgba(59, 20, 107, 0.45);
+      border: 1.5px solid rgba(243, 106, 120, 0.4);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.94);
+    }
+
+    .sound-btn.muted {
+      opacity: 0.55;
+      border-color: rgba(123, 32, 143, 0.45);
+    }
+
+    /* Centro: Caixa do Sorteio */
+    .center-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .player-box-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 26px;
+      padding: 3.5px;
+      background: var(--gta-gradient);
+      background-size: 200% 200%;
+      animation: borderFlow 6s ease infinite;
+      box-shadow: 0 0 30px rgba(201, 52, 155, 0.28);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    .player-box-wrap.winner {
+      transform: scale(1.025);
+      box-shadow: 0 0 40px rgba(255, 180, 88, 0.55), 0 0 70px rgba(201, 52, 155, 0.45);
+    }
+
+    .player-box {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: clamp(200px, 32vh, 265px);
+      background-color: var(--bg-card);
+      border-radius: 22.5px;
+      overflow: hidden;
+    }
+
+    .player-box::before,
+    .player-box::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 30px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .player-box.spinning::before,
+    .player-box.spinning::after {
+      opacity: 1;
+    }
+
+    .player-box::before {
+      top: 0;
+      background: linear-gradient(to bottom, var(--bg-card) 15%, transparent);
+    }
+
+    .player-box::after {
+      bottom: 0;
+      background: linear-gradient(to top, var(--bg-card) 15%, transparent);
+    }
+
+    .reel {
+      display: block;
+      width: 100%;
+      will-change: transform;
+    }
+
+    .slot-item {
+      width: 100%;
+      height: clamp(200px, 32vh, 265px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .slot-cat {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--warm-yellow);
+      opacity: 0.92;
+      max-width: 96%;
+    }
+
+    .slot-name {
+      font-size: clamp(1.28rem, 5.6vw, 1.95rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.15;
+      letter-spacing: 0.4px;
+      color: #FFFFFF;
+      text-wrap: balance;
+      word-break: break-word;
+    }
+
+    .slot-desc {
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.74);
+      max-width: 94%;
+      text-wrap: balance;
+    }
+
+    .player-box-wrap.winner .slot-name {
+      background: linear-gradient(180deg, #FFFFFF 35%, #FFB458 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: popWin 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .removed-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--coral);
+      background: rgba(248, 117, 114, 0.14);
+      border: 1px solid rgba(248, 117, 114, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    /* Botão GIRAR */
+    .spin-btn-wrap {
+      width: 100%;
+      border-radius: 18px;
+      padding: 3px;
+      background: var(--gta-gradient);
+      background-size: 200% 200%;
+      animation: borderFlow 6s ease infinite;
+      box-shadow: 0 8px 26px rgba(123, 32, 143, 0.42);
+      transition: transform 0.14s ease, opacity 0.2s ease;
+    }
+
+    .spin-btn-wrap:active {
+      transform: scale(0.97);
+    }
+
+    .spin-btn-wrap.disabled {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .spin-btn {
+      width: 100%;
+      height: 64px;
+      border: none;
+      outline: none;
+      border-radius: 15px;
+      background-color: var(--bg-card);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .spin-btn:hover {
+      background-color: #190B2A;
+    }
+
+    /* Ações discretas abaixo do botão GIRAR */
+    .sub-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 36px;
+      flex-wrap: wrap;
+    }
+
+    .sub-btn {
+      background: rgba(59, 20, 107, 0.4);
+      border: 1.5px solid rgba(201, 52, 155, 0.45);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sub-btn:hover {
+      border-color: var(--orange);
+      background: rgba(123, 32, 143, 0.55);
+    }
+
+    .sub-btn.remove {
+      border-color: rgba(243, 106, 120, 0.55);
+      color: var(--coral-pink);
+    }
+
+    .sub-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .pool-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.6);
+      text-align: center;
+    }
+
+    /* Popup Inicial (APP CRIADO POR @fael🍕 NO TIKTOK) */
+    .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 5, 16, 0.85);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 999;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .welcome-overlay.hidden {
+      display: none;
+    }
+
+    .welcome-wrap {
+      width: 100%;
+      max-width: 315px;
+      border-radius: 26px;
+      padding: 3.5px;
+      background: var(--gta-gradient);
+      background-size: 200% 200%;
+      animation: borderFlow 6s ease infinite;
+      box-shadow: 0 0 42px rgba(201, 52, 155, 0.5);
+    }
+
+    .welcome-card {
+      background-color: var(--bg-card);
+      border-radius: 22.5px;
+      padding: 20px 20px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .welcome-close {
+      align-self: flex-end;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(59, 20, 107, 0.45);
+      border: 1.5px solid rgba(243, 106, 120, 0.5);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+
+    .welcome-close:active {
+      transform: scale(0.92);
+      border-color: var(--warm-yellow);
+    }
+
+    .welcome-text {
+      font-size: 1.48rem;
+      font-weight: 900;
+      line-height: 1.45;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #FFFFFF;
+    }
+
+    .welcome-handle {
+      display: inline-block;
+      margin: 6px 0;
+      padding: 4px 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(243, 106, 120, 0.6);
+      text-decoration: none;
+      text-transform: none;
+      font-weight: 900;
+      background: var(--gta-sunset);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      transition: transform 0.14s ease;
+    }
+
+    .welcome-handle:active {
+      transform: scale(0.95);
+    }
+
+    .welcome-handle span {
+      -webkit-text-fill-color: initial;
+    }
+
+    @keyframes borderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes popWin {
+      0% { transform: scale(0.9); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Popup Inicial -->
+  <div class="welcome-overlay" id="welcomeOverlay">
+    <div class="welcome-wrap">
+      <div class="welcome-card">
+        <button class="welcome-close" id="welcomeClose" type="button" aria-label="Fechar">X</button>
+        <div class="welcome-text">
+          APP CRIADO<br />
+          POR<br />
+          <a
+            class="welcome-handle"
+            href="https://www.tiktok.com/@crny.ofc?_r=1&_t=ZS-9Bz95JeB8Dp"
+            target="_blank"
+            rel="noopener noreferrer"
+          >@fael<span>🍕</span></a><br />
+          NO TIKTOK
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <header>
+      <div class="header-left">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">
+          <span class="menu-bar"></span>
+          <span class="menu-bar"></span>
+          <span class="menu-bar"></span>
+        </button>
+        <a
+          class="handle"
+          href="https://www.tiktok.com/@crny.ofc?_r=1&_t=ZS-9Bz95JeB8Dp"
+          target="_blank"
+          rel="noopener noreferrer"
+        >@fael<span>🍕</span></a>
+      </div>
+
+      <button class="sound-btn" id="soundBtn" type="button">🔊 Som</button>
+
+      <!-- Menu dos três palitos -->
+      <div class="mode-menu" id="modeMenu" role="menu">
+        <div class="mode-menu-inner">
+          <button class="mode-option active" data-mode="player" type="button" role="menuitem">
+            <span>Jogador</span>
+            <span class="mode-dot"></span>
+          </button>
+          <button class="mode-option" data-mode="edit" type="button" role="menuitem">
+            <span>Estilo de Edit</span>
+            <span class="mode-dot"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="center-area">
+      <div class="player-box-wrap" id="boxWrap">
+        <div class="player-box" id="playerBox">
+          <div class="reel" id="reel">
+            <div class="slot-item">
+              <div class="slot-cat">Dribles &amp; Skills</div>
+              <div class="slot-name">NEYMAR JR.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spin-btn-wrap" id="spinBtnWrap">
+        <button class="spin-btn" id="spinBtn" type="button">GIRAR</button>
+      </div>
+
+      <div class="sub-actions">
+        <button class="sub-btn remove" id="removeBtn" type="button" disabled>Remover sorteado</button>
+        <button class="sub-btn" id="restoreBtn" type="button" style="display: none;">Restaurar lista</button>
+      </div>
+    </main>
+
+    <div class="pool-count" id="poolCount">150 jogadores disponíveis</div>
+  </div>
+
+  <script>
+    const PLAYERS = [
+      // [Dribles, Skills e Joga Bonito] (50)
+      ...[
+        "Neymar Jr.", "Ronaldinho Gaúcho", "Vinícius Júnior", "Cristiano Ronaldo", "Lionel Messi",
+        "Lamine Yamal", "Kylian Mbappé", "Eden Hazard", "Ousmane Dembélé", "Douglas Costa",
+        "Riyad Mahrez", "Philippe Coutinho", "Marcelo", "Robinho", "Jay-Jay Okocha",
+        "Ricardo Quaresma", "Hatem Ben Arfa", "Adel Taarabt", "Allan Saint-Maximin", "Rafael Leão",
+        "Khvicha Kvaratskhelia", "Jamal Musiala", "Florian Wirtz", "Désiré Doué", "Arda Güler",
+        "Estêvão", "Endrick", "Savinho", "Rodrygo", "Antony",
+        "Gabriel Martinelli", "Bukayo Saka", "Cole Palmer", "Phil Foden", "Jeremy Doku",
+        "Jadon Sancho", "Marcus Rashford", "Alejandro Garnacho", "João Félix", "Ángel Di María",
+        "Paulo Dybala", "Alexis Sánchez", "Franck Ribéry", "Arjen Robben", "Garrincha",
+        "Denílson", "Falcão (Futsal)", "Ricardinho (Futsal)", "Sean Garnier (Freestyle)", "Soufiane Touzani (Freestyle)"
+      ].map((name) => ({ name, cat: "Dribles & Skills" })),
+
+      // [Gols, Finalizações e Aura] (55)
+      ...[
+        "Erling Haaland", "Zlatan Ibrahimović", "Adriano Imperador", "Ronaldo Fenômeno", "Luis Suárez",
+        "Karim Benzema", "Robert Lewandowski", "Harry Kane", "Jude Bellingham", "Federico Valverde",
+        "Kevin De Bruyne", "Toni Kroos", "Luka Modrić", "Zinedine Zidane", "Kaká",
+        "Steven Gerrard", "Frank Lampard", "Paul Scholes", "Andrea Pirlo", "Xavi Hernández",
+        "Andrés Iniesta", "Sergio Busquets", "Rodri", "Declan Rice", "Bruno Fernandes",
+        "Martin Ødegaard", "Son Heung-min", "Mohamed Salah", "Sadio Mané", "Gareth Bale",
+        "Wayne Rooney", "Robin van Persie", "Thierry Henry", "Didier Drogba", "Samuel Eto'o",
+        "Fernando Torres", "David Villa", "Sergio Agüero", "Carlos Tévez", "Lautaro Martínez",
+        "Julián Álvarez", "Victor Osimhen", "Viktor Gyökeres", "Alexander Isak", "Darwin Núñez",
+        "Raphinha", "Luis Díaz", "James Rodríguez", "Radamel Falcao", "Hulk",
+        "Roberto Carlos", "Juninho Pernambucano", "David Beckham", "Sinisa Mihajlovic", "Rogério Ceni"
+      ].map((name) => ({ name, cat: "Gols & Aura" })),
+
+      // [Defesas, Carrinhos e Respeito / Raça] (30)
+      ...[
+        "Sergio Ramos", "Pepe", "Virgil van Dijk", "Paolo Maldini", "Fabio Cannavaro",
+        "Carles Puyol", "Thiago Silva", "Marquinhos", "Éder Militão", "Antonio Rüdiger",
+        "William Saliba", "Rúben Dias", "Joško Gvardiol", "N'Golo Kanté", "Casemiro",
+        "Gennaro Gattuso", "Roy Keane", "Patrick Vieira", "Edgar Davids", "Claude Makélélé",
+        "Dani Alves", "Cafu", "Trent Alexander-Arnold", "Achraf Hakimi", "Alphonso Davies",
+        "Theo Hernández", "Kyle Walker", "Reece James", "Lisandro Martínez", "Cristian Romero"
+      ].map((name) => ({ name, cat: "Defesas & Raça" })),
+
+      // [Goleiros] (15)
+      ...[
+        "Manuel Neuer", "Gianluigi Buffon", "Iker Casillas", "Thibaut Courtois", "Alisson Becker",
+        "Ederson", "Emiliano \"Dibu\" Martínez", "Gianluigi Donnarumma", "Mike Maignan", "Jan Oblak",
+        "Marc-André ter Stegen", "Keylor Navas", "Petr Čech", "Oliver Kahn", "René Higuita"
+      ].map((name) => ({ name, cat: "Goleiros" }))
+    ];
+
+    const EDIT_STYLES = [
+      // 1–15: Aura, Frieza e Clima Sombrio
+      { name: "Aura edit", cat: "Aura, Frieza & Dark", desc: "câmera lenta + batida seca + pose marcante" },
+      { name: "Cold / Ice edit", cat: "Aura, Frieza & Dark", desc: "olhar sério, gelo/azuis frios, corte no grave" },
+      { name: "Phonk / Drift edit", cat: "Aura, Frieza & Dark", desc: "batida pesada de phonk, transições rápidas, saturação" },
+      { name: "Dark / Villain edit", cat: "Aura, Frieza & Dark", desc: "clima sombrio, contraste alto, sensação de \"vilão\"" },
+      { name: "No mercy / Ruthless edit", cat: "Aura, Frieza & Dark", desc: "lances ou cenas implacáveis, sem perdão" },
+      { name: "Sigma / Stoic edit", cat: "Aura, Frieza & Dark", desc: "silêncio ou trilha grave, expressão impassível" },
+      { name: "Slowed & Reverb edit", cat: "Aura, Frieza & Dark", desc: "música desacelerada com eco, clima pesado" },
+      { name: "Bass drop edit", cat: "Aura, Frieza & Dark", desc: "construção de tensão e explosão na queda do grave" },
+      { name: "Midnight / Night drive edit", cat: "Aura, Frieza & Dark", desc: "clima noturno, luzes de rua, batida envolvente" },
+      { name: "Demon time edit", cat: "Aura, Frieza & Dark", desc: "momento de virada de chave ou performance absurda" },
+      { name: "Untouchable edit", cat: "Aura, Frieza & Dark", desc: "ninguém chega perto, domínio total" },
+      { name: "Quiet dominance edit", cat: "Aura, Frieza & Dark", desc: "pouca fala, resultado gigante" },
+      { name: "Shadow edit", cat: "Aura, Frieza & Dark", desc: "silhuetas, pouca luz, mistério" },
+      { name: "Heavy trap / rage edit", cat: "Aura, Frieza & Dark", desc: "sintetizadores agressivos e cortes secos" },
+      { name: "Stare / Lock-in edit", cat: "Aura, Frieza & Dark", desc: "foco absoluto antes de agir" },
+
+      // 16–30: Velocidade, Impacto e Cortes Secos
+      { name: "Speed ramp edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "acelera e freia no tempo da batida" },
+      { name: "Flow / velocity edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "movimento fluido acompanhando cada nota" },
+      { name: "Whip pan / blur edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "arrasto rápido com desfoque de movimento" },
+      { name: "Hard cut / impact edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "cortes secos no momento exato do contato/ação" },
+      { name: "Shake / glitch edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "tremor rápido, falhas digitais, energia alta" },
+      { name: "Zoom / scale punch edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "aproxima ou afasta com força na batida" },
+      { name: "3D camera / parallax edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "profundidade entre fundo, personagem e texto" },
+      { name: "Twixtor / ultra-smooth slowmo edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "câmera lenta super lisa no detalhe" },
+      { name: "Frame-by-frame / stop-motion edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "quadro a quadro para dar impacto" },
+      { name: "Flash / strobe edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "clarões curtos marcando viradas de cena" },
+      { name: "Split-screen / mirror edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "tela dividida ou espelhada" },
+      { name: "Match cut edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "transição ligando dois momentos por forma ou movimento" },
+      { name: "Reverse edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "inverte o movimento na hora certa" },
+      { name: "Time-freeze / bullet-time edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "congela a ação e gira o ângulo" },
+      { name: "Hyper-cut montage edit", cat: "Velocidade, Impacto e Cortes Secos", desc: "vários clipes curtos em sequência acelerada" },
+
+      // 31–45: Motivação, Glória e Emoção
+      { name: "Motivation / grind edit", cat: "Motivação, Glória e Emoção", desc: "treino, esforço e superação" },
+      { name: "Underdog / comeback edit", cat: "Motivação, Glória e Emoção", desc: "quem duvidaram voltando por cima" },
+      { name: "Prime / peak edit", cat: "Motivação, Glória e Emoção", desc: "o auge absoluto de alguém ou de uma fase" },
+      { name: "Legacy / GOAT edit", cat: "Motivação, Glória e Emoção", desc: "homenagem a quem marcou história" },
+      { name: "Cinema / movie trailer edit", cat: "Motivação, Glória e Emoção", desc: "trilha épica, textura de filme, ritmo de trailer" },
+      { name: "Nostalgia / throwback edit", cat: "Motivação, Glória e Emoção", desc: "memórias antigas, sensação de \"bons tempos\"" },
+      { name: "Sad / bittersweet edit", cat: "Motivação, Glória e Emoção", desc: "derrota, despedida ou momento melancólico" },
+      { name: "Redemption edit", cat: "Motivação, Glória e Emoção", desc: "erro antigo corrigido no momento decisivo" },
+      { name: "Last dance / farewell edit", cat: "Motivação, Glória e Emoção", desc: "despedida, último capítulo" },
+      { name: "Chills / goosebumps edit", cat: "Motivação, Glória e Emoção", desc: "momentos de arrepiar com trilha crescente" },
+      { name: "Heartbreak edit", cat: "Motivação, Glória e Emoção", desc: "quase lá, frustração, virada dolorosa" },
+      { name: "Victory / celebration edit", cat: "Motivação, Glória e Emoção", desc: "comemoração, título, conquista" },
+      { name: "Rivalry / vs edit", cat: "Motivação, Glória e Emoção", desc: "comparação direta entre dois nomes ou lados" },
+      { name: "Destiny edit", cat: "Motivação, Glória e Emoção", desc: "clima de \"era pra ser\"" },
+      { name: "Golden era edit", cat: "Motivação, Glória e Emoção", desc: "fase dourada, inesquecível" },
+
+      // 46–60: Humor, Meme e Quebra de Expectativa
+      { name: "Meme / shitpost edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "edição caótica, absurda ou zoeira" },
+      { name: "Plot twist / expectation vs reality edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "promete uma coisa, entrega outra totalmente diferente" },
+      { name: "Cut-off / abrupt ending edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "corta bem na hora que ia acontecer o pior ou o melhor" },
+      { name: "Clown / fail edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "zoando erro, queda ou gafe" },
+      { name: "Fake hype / anti-climax edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "música gigante para algo bobo ou simples" },
+      { name: "POV humor edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "situação do dia a dia em primeira pessoa com toque engraçado" },
+      { name: "Reaction / sound-meme edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "falas clássicas de meme encaixadas na hora certa" },
+      { name: "Sarcastic / deadpan edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "tom irônico com cara séria" },
+      { name: "Brainrot / fast-meme edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "cortes rápidos cheios de referências de internet" },
+      { name: "Bloopers / behind-the-scenes edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "erros de gravação ou bastidores engraçados" },
+      { name: "Overdramatic edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "trata uma coisa pequena como o final do mundo" },
+      { name: "Roast edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "provocação bem-humorada" },
+      { name: "Accidental genius edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "pareceu erro, mas deu muito certo" },
+      { name: "Pause-and-explain edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "congela a imagem com comentário engraçado" },
+      { name: "Trend remix edit", cat: "Humor, Meme e Quebra de Expectativa", desc: "pega uma trend famosa e adapta para o seu nicho" },
+
+      // 61–75: Futebol, Esportes e Ação
+      { name: "Skills / joga bonito edit", cat: "Futebol, Esportes e Ação", desc: "dribles, canetas, chapéus e plasticidade" },
+      { name: "Golazo / clutch edit", cat: "Futebol, Esportes e Ação", desc: "golaço ou lance decisivo nos minutos finais" },
+      { name: "Big game / spotlight edit", cat: "Futebol, Esportes e Ação", desc: "decisão, estádio cheio, pressão máxima" },
+      { name: "Tackle / defense / respect edit", cat: "Futebol, Esportes e Ação", desc: "desarme limpo, raça, bloqueio impossível" },
+      { name: "Goalkeeper / miracle save edit", cat: "Futebol, Esportes e Ação", desc: "defesas absurdas e pênaltis" },
+      { name: "Free kick / knuckleball edit", cat: "Futebol, Esportes e Ação", desc: "cobrança de falta e trajetória da bola" },
+      { name: "Speed / counterattack edit", cat: "Futebol, Esportes e Ação", desc: "arrancada, contra-ataque rápido, explosão" },
+      { name: "Street / futsal / freestyle edit", cat: "Futebol, Esportes e Ação", desc: "quadra, asfalto, improviso e malabarismo" },
+      { name: "Derby / atmosphere edit", cat: "Futebol, Esportes e Ação", desc: "torcida, sinalizadores, tensão de clássico" },
+      { name: "Highlight reel edit", cat: "Futebol, Esportes e Ação", desc: "compilado dos melhores lances de um jogo ou temporada" },
+      { name: "Mic'd up / tunnel / pre-match edit", cat: "Futebol, Esportes e Ação", desc: "bastidores antes de entrar em campo" },
+      { name: "Slow-mo ball / hit edit", cat: "Futebol, Esportes e Ação", desc: "foco no impacto exato da bola ou golpe" },
+      { name: "Adrenaline / action edit", cat: "Futebol, Esportes e Ação", desc: "cortes rápidos em esportes de alto ritmo" },
+      { name: "Wonderkid / breakout edit", cat: "Futebol, Esportes e Ação", desc: "jovem estourando e chamando atenção" },
+      { name: "Stats / numbers flex edit", cat: "Futebol, Esportes e Ação", desc: "destacando marcas, gols ou recordes" },
+
+      // 76–90: Estética, Visual e IA
+      { name: "AI animation / morph edit", cat: "Estética, Visual e IA", desc: "imagens geradas ou transformadas por IA" },
+      { name: "VHS / retro camcorder edit", cat: "Estética, Visual e IA", desc: "granulado antigo, data na tela, cara de fita cassete" },
+      { name: "Anime / manga edit", cat: "Estética, Visual e IA", desc: "visual, efeitos ou trilha inspirados em anime" },
+      { name: "Comic / halftone edit", cat: "Estética, Visual e IA", desc: "traços de quadrinhos, pontilhado, cores fortes" },
+      { name: "Neon / cyberpunk edit", cat: "Estética, Visual e IA", desc: "luzes rosa, roxo, azul e ciano brilhando no escuro" },
+      { name: "Sunset / golden hour edit", cat: "Estética, Visual e IA", desc: "tons quentes de pôr do sol, laranja e dourado" },
+      { name: "Film grain / analog 35mm edit", cat: "Estética, Visual e IA", desc: "textura de película fotográfica e cores orgânicas" },
+      { name: "Typography / kinetic text edit", cat: "Estética, Visual e IA", desc: "letras animadas que acompanham o ritmo e o sentido" },
+      { name: "Lyrics / caption edit", cat: "Estética, Visual e IA", desc: "legendas marcadas no tempo da música com destaque visual" },
+      { name: "Minimalist / clean edit", cat: "Estética, Visual e IA", desc: "poucos efeitos, foco total na imagem e no corte" },
+      { name: "HDR / high-contrast sharpen edit", cat: "Estética, Visual e IA", desc: "nitidez forte e contraste marcado" },
+      { name: "Color grading / LUT edit", cat: "Estética, Visual e IA", desc: "paleta de cor específica do começo ao fim" },
+      { name: "Silhouette / outline edit", cat: "Estética, Visual e IA", desc: "contorno brilhante ou recorte marcando o sujeito" },
+      { name: "Paper / collage edit", cat: "Estética, Visual e IA", desc: "efeito de recorte de papel e colagem" },
+      { name: "HUD / game UI edit", cat: "Estética, Visual e IA", desc: "elementos visuais de jogo, barras, miras ou marcadores" },
+
+      // 91–100: Formatos e Narrativa para Retenção
+      { name: "Storytime edit", cat: "Formatos e Narrativa para Retenção", desc: "contando uma história curta do começo ao fim" },
+      { name: "Did you know / trivia edit", cat: "Formatos e Narrativa para Retenção", desc: "curiosidade rápida que prende até o final" },
+      { name: "Top 3 / top 5 countdown edit", cat: "Formatos e Narrativa para Retenção", desc: "contagem regressiva até o número 1" },
+      { name: "Before vs after edit", cat: "Formatos e Narrativa para Retenção", desc: "antes e depois com transição forte" },
+      { name: "One clip, multiple angles edit", cat: "Formatos e Narrativa para Retenção", desc: "o mesmo momento mostrado de jeitos diferentes" },
+      { name: "Loop edit", cat: "Formatos e Narrativa para Retenção", desc: "o final emenda perfeitamente no começo para assistir várias vezes" },
+      { name: "Mystery / guess who edit", cat: "Formatos e Narrativa para Retenção", desc: "dicas visuais antes de revelar o nome ou resultado" },
+      { name: "Mistake / detail spot edit", cat: "Formatos e Narrativa para Retenção", desc: "mostra algo que muita gente não reparou" },
+      { name: "Cliffhanger / part 1 edit", cat: "Formatos e Narrativa para Retenção", desc: "termina no auge para puxar parte 2 e comentários" },
+      { name: "Fast facts / rapid-fire edit", cat: "Formatos e Narrativa para Retenção", desc: "informações ou cortes curtos sem enrolação" }
+    ];
+
+    const MODES = {
+      player: {
+        items: PLAYERS,
+        singular: "jogador disponível",
+        plural: "jogadores disponíveis",
+        emptyLabel: "Jogadores"
+      },
+      edit: {
+        items: EDIT_STYLES,
+        singular: "estilo disponível",
+        plural: "estilos disponíveis",
+        emptyLabel: "Estilos de Edit"
+      }
+    };
+
+    const welcomeOverlay = document.getElementById("welcomeOverlay");
+    const welcomeClose = document.getElementById("welcomeClose");
+    const menuBtn = document.getElementById("menuBtn");
+    const modeMenu = document.getElementById("modeMenu");
+    const modeOptions = document.querySelectorAll(".mode-option");
+    const boxWrap = document.getElementById("boxWrap");
+    const playerBox = document.getElementById("playerBox");
+    const reel = document.getElementById("reel");
+    const spinBtnWrap = document.getElementById("spinBtnWrap");
+    const spinBtn = document.getElementById("spinBtn");
+    const removeBtn = document.getElementById("removeBtn");
+    const restoreBtn = document.getElementById("restoreBtn");
+    const poolCountEl = document.getElementById("poolCount");
+    const soundBtn = document.getElementById("soundBtn");
+
+    welcomeClose.addEventListener("click", () => {
+      welcomeOverlay.classList.add("hidden");
+    });
+
+    welcomeOverlay.addEventListener("click", (e) => {
+      if (e.target === welcomeOverlay) {
+        welcomeOverlay.classList.add("hidden");
+      }
+    });
+
+    let currentMode = "player";
+    const removedByMode = {
+      player: new Set(),
+      edit: new Set()
+    };
+    let isSpinning = false;
+    let soundEnabled = true;
+    let currentDrawn = PLAYERS[0];
+    let hasDrawnOnce = false;
+    let audioCtx = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function toggleMenu(forceState) {
+      if (isSpinning) return;
+      const shouldOpen = typeof forceState === "boolean"
+        ? forceState
+        : !modeMenu.classList.contains("open");
+      modeMenu.classList.toggle("open", shouldOpen);
+      menuBtn.classList.toggle("open", shouldOpen);
+      menuBtn.setAttribute("aria-expanded", String(shouldOpen));
+    }
+
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMenu();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (modeMenu.classList.contains("open") && !modeMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+        toggleMenu(false);
+      }
+    });
+
+    function unlockAudio() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function playTick(pitchRatio = 1) {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520 * pitchRatio, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.03);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.035);
+      } catch (e) {}
+    }
+
+    function playWinSound() {
+      if (!soundEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const start = now + i * 0.055;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.08, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    function getRemovedSet() {
+      return removedByMode[currentMode];
+    }
+
+    function getAllItems() {
+      return MODES[currentMode].items;
+    }
+
+    function getAvailablePool() {
+      const removed = getRemovedSet();
+      return getAllItems().filter((item) => !removed.has(item.name));
+    }
+
+    function buildSlotHtml(item, isRemoved = false) {
+      return `
+        <div class="slot-cat">${escapeHtml(item.cat)}</div>
+        <div class="slot-name">${escapeHtml(item.name)}</div>
+        ${item.desc ? `<div class="slot-desc">${escapeHtml(item.desc)}</div>` : ""}
+        ${isRemoved ? '<div class="removed-tag">Removido da lista</div>' : ""}
+      `;
+    }
+
+    function renderStaticCard(item, isRemoved = false) {
+      if (!item) {
+        reel.innerHTML = `
+          <div class="slot-item">
+            <div class="slot-cat">${escapeHtml(MODES[currentMode].emptyLabel)}</div>
+            <div class="slot-name">LISTA VAZIA</div>
+          </div>
+        `;
+        reel.style.transform = "translate3d(0, 0, 0)";
+        return;
+      }
+
+      reel.innerHTML = `<div class="slot-item">${buildSlotHtml(item, isRemoved)}</div>`;
+      reel.style.transform = "translate3d(0, 0, 0)";
+    }
+
+    function updateStatusUI() {
+      const pool = getAvailablePool();
+      const removed = getRemovedSet();
+      const modeCfg = MODES[currentMode];
+
+      poolCountEl.textContent = `${pool.length} ${pool.length === 1 ? modeCfg.singular : modeCfg.plural}`;
+      restoreBtn.style.display = removed.size > 0 ? "inline-flex" : "none";
+      if (removed.size > 0) {
+        restoreBtn.textContent = `Restaurar (${removed.size})`;
+      }
+
+      if (pool.length === 0) {
+        spinBtnWrap.classList.add("disabled");
+        removeBtn.disabled = true;
+        boxWrap.classList.remove("winner");
+        renderStaticCard(null);
+      } else {
+        if (!isSpinning) spinBtnWrap.classList.remove("disabled");
+        removeBtn.disabled = !hasDrawnOnce || !currentDrawn || removed.has(currentDrawn.name);
+      }
+    }
+
+    function switchMode(newMode) {
+      if (isSpinning || newMode === currentMode) {
+        toggleMenu(false);
+        return;
+      }
+
+      currentMode = newMode;
+      hasDrawnOnce = false;
+      boxWrap.classList.remove("winner");
+
+      modeOptions.forEach((opt) => {
+        opt.classList.toggle("active", opt.dataset.mode === currentMode);
+      });
+
+      const pool = getAvailablePool();
+      if (pool.length > 0) {
+        currentDrawn = pool[0];
+        renderStaticCard(currentDrawn, false);
+      } else {
+        currentDrawn = null;
+      }
+
+      updateStatusUI();
+      toggleMenu(false);
+    }
+
+    modeOptions.forEach((opt) => {
+      opt.addEventListener("click", () => {
+        switchMode(opt.dataset.mode);
+      });
+    });
+
+    function pickFrom(list, excludeName) {
+      if (list.length === 0) return null;
+      if (list.length === 1) return list[0];
+      let chosen;
+      do {
+        chosen = list[Math.floor(Math.random() * list.length)];
+      } while (chosen.name === excludeName);
+      return chosen;
+    }
+
+    function easeOutQuart(t) {
+      return 1 - Math.pow(1 - t, 4);
+    }
+
+    function spin() {
+      const pool = getAvailablePool();
+      if (isSpinning || pool.length === 0) return;
+
+      toggleMenu(false);
+      isSpinning = true;
+      unlockAudio();
+      boxWrap.classList.remove("winner");
+      playerBox.classList.add("spinning");
+      spinBtnWrap.classList.add("disabled");
+      removeBtn.disabled = true;
+
+      const winner = pickFrom(pool, currentDrawn ? currentDrawn.name : "");
+      const visualPool = getAllItems();
+      const steps = 38;
+      const sequence = [currentDrawn || pickFrom(visualPool, "")];
+
+      for (let i = 1; i < steps; i++) {
+        sequence.push(pickFrom(visualPool, sequence[i - 1].name));
+      }
+      sequence.push(winner);
+
+      const itemHeight = playerBox.clientHeight || 235;
+      reel.innerHTML = "";
+      const fragment = document.createDocumentFragment();
+      sequence.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "slot-item";
+        div.style.height = `${itemHeight}px`;
+        div.innerHTML = buildSlotHtml(item, false);
+        fragment.appendChild(div);
+      });
+      reel.appendChild(fragment);
+      reel.style.transform = "translate3d(0, 0, 0)";
+
+      const totalDistance = steps * itemHeight;
+      const duration = 3200;
+      let startTime = null;
+      let lastIndex = 0;
+
+      function animate(now) {
+        if (startTime === null) startTime = now;
+        const elapsed = Math.max(0, now - startTime);
+        const progress = Math.min(elapsed / duration, 1);
+        const currentY = easeOutQuart(progress) * totalDistance;
+
+        reel.style.transform = `translate3d(0, -${currentY}px, 0)`;
+
+        const currentIndex = Math.floor(currentY / itemHeight);
+        if (currentIndex > lastIndex && progress < 1) {
+          lastIndex = currentIndex;
+          playTick(1.15 - progress * 0.35);
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          currentDrawn = winner;
+          hasDrawnOnce = true;
+          renderStaticCard(winner, false);
+
+          playerBox.classList.remove("spinning");
+          boxWrap.classList.add("winner");
+          isSpinning = false;
+
+          playWinSound();
+          updateStatusUI();
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    removeBtn.addEventListener("click", () => {
+      if (isSpinning || !currentDrawn) return;
+      getRemovedSet().add(currentDrawn.name);
+      renderStaticCard(currentDrawn, true);
+      updateStatusUI();
+    });
+
+    restoreBtn.addEventListener("click", () => {
+      if (isSpinning) return;
+      getRemovedSet().clear();
+      const pool = getAvailablePool();
+      boxWrap.classList.remove("winner");
+      hasDrawnOnce = false;
+      currentDrawn = pool[0];
+      renderStaticCard(currentDrawn, false);
+      updateStatusUI();
+    });
+
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊 Som" : "🔇 Mudo";
+      soundBtn.classList.toggle("muted", !soundEnabled);
+      if (soundEnabled) unlockAudio();
+    });
+
+    spinBtn.addEventListener("click", spin);
+
+    updateStatusUI();
+  </script>
+</body>
+</html>
